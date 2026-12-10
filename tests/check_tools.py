@@ -51,6 +51,9 @@ def main() -> int:
     check(near.get("resultats", [{}])[0].get("distance_km") == 1.7, f"skatepark proche de Bondy : {near}")
     km = distance("piscine du complexe Montbauron Versailles", "piscine Satory Versailles")
     check(km.get("distance_km") == 3.0, f"Montbauron - Satory : {km}")
+    km = distance("Piscine Du Colombier, 15 RUE DE PARIS, 94000 Créteil (Val-de-Marne)",
+                  "Piscine Sainte Catherine, 28 ALLEE CENTRALE ILE BRISE PAIN, 94000 Créteil (Val-de-Marne)")
+    check(km.get("distance_km") == 0.8, f"noms suivis de leur adresse : {km}")
     check("erreur" in distance("stade", "piscine"), "distance : lieux ambigus")
     check("erreur" in distance("xyzzy", "piscine Satory"), "distance : lieu inconnu")
 
@@ -71,12 +74,14 @@ def main() -> int:
     level2.chat = lambda messages, seed, tools=None: {"message": script.pop(0), "tokens_in": 1, "tokens_out": 1,
                                                       "latency_s": 1.0}
 
+    level2.search = lambda query, k: []
+
     def booked(out: dict) -> bool:
         return any(c["executed"] for c in out["tool_calls"])
 
     for confirm, expected in (("oui", True), ("non", False)):
         script[:] = [call("reservation_simulee", args), Message(role="assistant", content="Confirmez-vous ?"),
-                     Message(role="assistant", content="D'accord.")]
+                     Message(role="assistant", content="Brouillon"), Message(role="assistant", content="D'accord.")]
         agent = level2.Agent()
         check(not booked(agent.reply("Réserve", 1)), "réservation exécutée sans confirmation")
         check(booked(agent.reply(confirm, 1)) is expected, f"réservation après « {confirm} »")
@@ -91,6 +96,14 @@ def main() -> int:
     check(level2.Agent().reply("?", 1)["retrieved"][0]["equip"] == "E003I930480041", "passages consultés")
     script[:] = [call("distance", {})] * 20
     check(len(level2.Agent().reply("?", 1)["tool_calls"]) == level2.MAX_STEPS - 1, "arrêt de la boucle")
+
+    # Garde-fou : une réponse sans outil est refusée, remplacée par celle du RAG et absente de l'historique.
+    level2.search = lambda query, k: [{"id": "x#0", "doc": "x", "text": "passage"}]
+    script[:] = [Message(role="assistant", content="de mémoire"), Message(role="assistant", content="sourcé [1]")]
+    agent = level2.Agent()
+    out = agent.reply("?", 1)
+    check(out["answer"] == "sourcé [1]" and out["retrieved"][0]["doc"] == "x" and out["tokens_in"] == 2, "garde-fou")
+    check("de mémoire" not in str(agent.history), "garde-fou : brouillon gardé dans l'historique")
 
     for e in errors:
         print("ERREUR", e)
