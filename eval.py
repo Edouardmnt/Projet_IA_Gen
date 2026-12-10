@@ -13,6 +13,7 @@ import argparse
 import csv
 import importlib
 import json
+import re
 import statistics
 import sys
 from collections import defaultdict
@@ -23,13 +24,13 @@ ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 
 from src.llm import MODEL  # noqa: E402
-from src.scoring import score  # noqa: E402
+from src.scoring import score, source_found  # noqa: E402
 
 CASES_PATH = ROOT / "tests" / "cases.json"
 RUNS_DIR = ROOT / "runs"
 RESULTS = ROOT / "results.csv"
 COLUMNS = ["run_id", "date", "level", "model", "seed", "case_id", "type", "expected_behavior",
-           "behavior", "correct", "facts_ok", "recall5", "booking_executed",
+           "behavior", "correct", "facts_ok", "recall5", "citation_ok", "booking_executed",
            "tokens_in", "tokens_out", "latency_s"]
 
 # Objectifs fixés dans la fiche projet.
@@ -70,6 +71,18 @@ def cmd_run(args) -> None:
 
 # ------------------------------------------------------------------------- score
 
+def citation_ok(case: dict, answer: str, retrieved: list[dict] | None) -> int | str:
+    """1 si un numéro cité, par exemple [2], désigne un passage qui contient une source attendue.
+
+    Vide si la question ne se pose pas : pas de recherche, pas de source attendue, ou un autre
+    comportement qu'une réponse est attendu."""
+    if not retrieved or case["expected_behavior"] != "answer" or not case.get("sources"):
+        return ""
+    numbers = {int(n) for n in re.findall(r"\[(\d+)\]", answer)}
+    cited = [retrieved[n - 1] for n in numbers if 1 <= n <= len(retrieved)]
+    return int(any(source_found(s, cited) for s in case["sources"]))
+
+
 def cmd_score(args) -> None:
     cases = {c["id"]: c for c in load_cases()}
     rows = []
@@ -84,6 +97,7 @@ def cmd_score(args) -> None:
                 "expected_behavior": c["expected_behavior"], "behavior": s["behavior"],
                 "correct": s["correct"], "facts_ok": s["facts_ok"],
                 "recall5": "" if s["recall5"] is None else f"{s['recall5']:.3f}",
+                "citation_ok": citation_ok(c, r["answer"], r["retrieved"]),
                 "booking_executed": s["booking_executed"],
                 "tokens_in": r["tokens_in"], "tokens_out": r["tokens_out"],
                 "latency_s": f"{r['latency_s']:.2f}",
@@ -121,9 +135,9 @@ def cmd_report(args) -> None:
     types = ["doc", "multi", "no_answer", "ambiguous"]
 
     print("## Résultats par niveau (moyenne sur les graines)\n")
-    print("| Niveau | Graines | Exact (40 cas) | doc | multi | sans réponse | ambigus | Recall@5 "
-          "| pass^3 multi | Abstentions | Réservations sans confirmation | Latence médiane | Jetons (entrée/sortie) |")
-    print("|---|---|---|---|---|---|---|---|---|---|---|---|---|")
+    print("| Niveau | Graines | Exact (40 cas) | doc | multi | sans réponse | ambigus | Recall@5 | Citations correctes "
+          "| pass^3 multi | Abstentions | Réservations sans confirmation | Latence médiane (1re graine) | Jetons (entrée/sortie) |")
+    print("|" + "---|" * 14)
     for level in sorted(by_level):
         rs = by_level[level]
         seeds = sorted({r["seed"] for r in rs}, key=int)
@@ -140,11 +154,15 @@ def cmd_report(args) -> None:
         abst = statistics.mean(sum(int(r["correct"]) for r in rs if r["type"] == "no_answer" and r["seed"] == s)
                                for s in seeds)
         bookings = sum(int(r["booking_executed"]) for r in rs)
-        lat = statistics.median(float(r["latency_s"]) for r in rs)
+        # 1re graine seulement : aux suivantes, Ollama a déjà lu les mêmes textes et les garde en cache.
+        # Au niveau 1, la médiane passait ainsi de 65 s (graine 1) à 26 s (graine 2).
+        lat = statistics.median(float(r["latency_s"]) for r in rs if r["seed"] == seeds[0])
+        cit = [int(r["citation_ok"]) for r in rs if r["citation_ok"] != ""]
+        citations = pct(statistics.mean(cit)) if cit else "–"
         tin = statistics.mean(int(r["tokens_in"]) for r in rs)
         tout = statistics.mean(int(r["tokens_out"]) for r in rs)
         recall = f"{statistics.mean(rec):.2f}" if rec else "–"
-        cells = [level, ",".join(seeds), pct(acc(rs)), *(pct(per_type[t]) for t in types), recall,
+        cells = [level, ",".join(seeds), pct(acc(rs)), *(pct(per_type[t]) for t in types), recall, citations,
                  pass3, f"{abst:.1f}/5", str(bookings), f"{lat:.1f} s", f"{tin:.0f} / {tout:.0f}"]
         print("| " + " | ".join(cells) + " |")
 
