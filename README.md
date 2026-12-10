@@ -41,7 +41,7 @@ results.csv  une ligne par essai (niveau, cas, graine, date, métriques)
 | Étape | Dates | Contenu | État |
 |---|---|---|---|
 | 1 | 10/12 | Données : instantané Data ES, Service-Public et pass Sport ; corpus Markdown | fait |
-| 2 | 10-11/12 | Jeu de test de 40 cas (20 documents, 10 multi-étapes, 5 sans réponse, 5 ambigus), **figé avant le niveau 1** | brouillon à relire (`tests/cases.json`) |
+| 2 | 10-11/12 | Jeu de test de 40 cas (20 documents, 10 multi-étapes, 5 sans réponse, 5 ambigus), **figé avant le niveau 1** | fait, figé le 10/12 (`tests/cases.json`) |
 | 3 | 11/12 | Niveau 0 + boucle d'évaluation + `results.csv` | à faire |
 | 4 | 12-13/12 | Niveau 1 : découpage, BM25, embeddings, RRF, citations, abstention | à faire |
 | 5 | 14-15/12 | Niveau 2 : agent et 5 outils, confirmation avant réservation | à faire |
