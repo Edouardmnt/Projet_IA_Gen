@@ -2,7 +2,9 @@
 
 - répartition des types (20 doc, 10 multi, 5 no_answer, 5 ambiguous) ;
 - chaque extrait `evidence` figure mot pour mot dans data/corpus/<doc>.md ;
-- chaque `equip` existe dans Data ES et est ouvert au public.
+- chaque `equip` existe dans Data ES, est ouvert au public et a sa fiche équipement ;
+- la réponse de référence satisfait ses propres `key_facts` ;
+- aucun fait clé ne figure déjà dans la question (sinon répéter la question suffirait).
 
 Usage : python tests/check_cases.py
 """
@@ -11,7 +13,9 @@ from __future__ import annotations
 import csv
 import gzip
 import json
+import re
 import sys
+import unicodedata
 from collections import Counter
 from pathlib import Path
 
@@ -19,9 +23,33 @@ ROOT = Path(__file__).resolve().parents[1]
 EXPECTED = {"doc": 20, "multi": 10, "no_answer": 5, "ambiguous": 5}
 
 
+def normalize(text: str) -> str:
+    """Minuscules, sans accents, apostrophes unifiées."""
+    text = unicodedata.normalize("NFKD", text.lower().replace("’", "'"))
+    return "".join(ch for ch in text if not unicodedata.combining(ch))
+
+
+def contains(text: str, phrase: str) -> bool:
+    """Vrai si `phrase` apparaît dans `text` en mots entiers (casse et accents ignorés)."""
+    pattern = r"(?<!\w)" + re.escape(normalize(phrase)) + r"(?!\w)"
+    return re.search(pattern, normalize(text)) is not None
+
+
+def facts_ok(text: str, key_facts: list[list[str]]) -> bool:
+    """Chaque groupe doit être satisfait par au moins une de ses formulations."""
+    return all(any(contains(text, alt) for alt in group) for group in key_facts)
+
+
 def main() -> int:
     cases = json.loads((ROOT / "tests" / "cases.json").read_text(encoding="utf-8"))["cases"]
     errors: list[str] = []
+
+    for c in cases:
+        if not facts_ok(c["expected_answer"], c["key_facts"]):
+            errors.append(f"{c['id']} : la réponse de référence ne satisfait pas ses faits clés")
+        for group in c["key_facts"]:
+            if any(contains(c["question"], alt) for alt in group):
+                errors.append(f"{c['id']} : fait clé déjà présent dans la question : {group}")
 
     ids = [c["id"] for c in cases]
     if len(ids) != len(set(ids)):

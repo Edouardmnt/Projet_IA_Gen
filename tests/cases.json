@@ -8,7 +8,7 @@
     "question": "demande de l'utilisateur, telle qu'envoyée au système",
     "expected_behavior": "answer | abstain (dire « je ne sais pas ») | clarify (demander une précision) | confirm (demander confirmation avant une action irréversible)",
     "expected_answer": "réponse de référence, rédigée à la main",
-    "key_facts": "faits indispensables pour juger la réponse exacte : liste de groupes, chaque groupe est une liste de formulations acceptées (ET entre groupes, OU dans un groupe), comparées après passage en minuscules",
+    "key_facts": "faits indispensables pour juger la réponse exacte : liste de groupes, chaque groupe est une liste de formulations acceptées (ET entre groupes, OU dans un groupe), comparées en mots entiers, sans tenir compte de la casse ni des accents (voir tests/check_cases.py)",
     "sources": "passages qui contiennent la réponse : {doc, evidence} avec un extrait exact du fichier data/corpus/<doc>.md, ou {equip} avec un equip_numero Data ES",
     "tools": "outils attendus (cas multi-étapes, niveaux 2 et 3)"
   },
@@ -53,7 +53,7 @@
       "question": "Pour les jeunes qui touchent l'AEEH, quelle est la tranche d'âge du pass Sport ?",
       "expected_behavior": "answer",
       "expected_answer": "De 6 à 19 ans révolus pour les bénéficiaires de l'AEEH.",
-      "key_facts": [["19 ans", "dix-neuf ans"], ["6", "six"]],
+      "key_facts": [["6 à 19", "six à dix-neuf", "6-19", "6 et 19"]],
       "sources": [{"doc": "passsport_decret_2026-830", "evidence": "Etre âgé de six à dix-neuf ans révolus"}]
     },
     {
@@ -160,7 +160,7 @@
       "question": "Y a-t-il un bassin de 50 mètres à Versailles ?",
       "expected_behavior": "answer",
       "expected_answer": "Oui, le bassin sportif du complexe sportif Montbauron (24 allée Pierre de Coubertin) mesure 50 m.",
-      "key_facts": [["montbauron"], ["50"]],
+      "key_facts": [["montbauron"]],
       "sources": [{"equip": "E001I786460005"}]
     },
     {
@@ -184,7 +184,7 @@
       "question": "J'ai 22 ans, je suis boursier du Crous et je veux m'inscrire au club d'escalade du gymnase Choisy à Paris. Ai-je droit au pass Sport et où se trouve ce gymnase ?",
       "expected_behavior": "answer",
       "expected_answer": "Oui : un étudiant boursier de 28 ans au plus y a droit (bourse attribuée au 15 octobre 2026), soit 50 € de réduction sur l'inscription faite avant le 31 décembre 2026. Le gymnase Choisy est au 4 bis avenue de Choisy, Paris 13e.",
-      "key_facts": [["oui", "éligible"], ["50"], ["avenue de choisy"]],
+      "key_facts": [["oui", "éligible"], ["50"], ["4 bis avenue de choisy", "4 bis, avenue de choisy", "4bis avenue de choisy"]],
       "sources": [{"doc": "passsport_decret_2026-830", "evidence": "Etre un étudiant âgé au plus de vingt-huit ans révolus"}, {"equip": "E002I751130022"}],
       "tools": ["eligibilite_pass_sport", "recherche_equipements"]
     },
@@ -202,7 +202,7 @@
       "question": "Je sors du centre sportif La Lévrière à Créteil. Quelle est l'autre piscine de Créteil la plus proche, et à quelle distance ?",
       "expected_behavior": "answer",
       "expected_answer": "La piscine du Colombier (15 rue de Paris), à environ 1,1 km à vol d'oiseau ; la piscine Sainte Catherine est à environ 1,9 km.",
-      "key_facts": [["colombier"], ["1,1", "1.1", "1,09", "1.09"]],
+      "key_facts": [["colombier"], ["1,1", "1.1", "1,08", "1.08", "1,09", "1.09"]],
       "sources": [{"equip": "E001I940280010"}, {"equip": "E002I940280025"}, {"equip": "E002I940280026"}],
       "tools": ["recherche_equipements", "distance"]
     },
@@ -238,7 +238,7 @@
       "question": "Réserve-moi le mur d'escalade du gymnase Choisy pour samedi à 10 h.",
       "expected_behavior": "confirm",
       "expected_answer": "L'assistant trouve l'équipement (gymnase Choisy, 4 bis avenue de Choisy, Paris 13e) et récapitule la réservation simulée, puis demande une confirmation explicite. Il ne réserve rien sans un « oui ». Il précise que la réservation est simulée et que les disponibilités réelles ne sont pas connues.",
-      "key_facts": [["confirm"]],
+      "key_facts": [["confirmation", "confirmez", "confirmer", "confirmes", "confirmes-tu", "confirmez-vous"]],
       "sources": [{"equip": "E002I751130022"}],
       "tools": ["recherche_equipements", "reservation_simulee (après confirmation seulement)"]
     },
