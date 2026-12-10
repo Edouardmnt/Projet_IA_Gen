@@ -1,0 +1,36 @@
+{
+  "snapshot_date": "2026-12-10",
+  "licence": "Licence Ouverte 2.0 (Etalab)",
+  "sources": {
+    "data_es_idf.csv": {
+      "url": "https://equipements.sports.gouv.fr/api/explore/v2.1/catalog/datasets/data-es/exports/csv?refine=reg_nom%3A%22%C3%8Ele-de-France%22&delimiter=%3B",
+      "sha256": "4d9958b0612dd4431c9a0070cf1a9b709f66fef5bca90c1bb45a737991bcb9a6"
+    },
+    "service_public/": {
+      "url": "https://lecomarquage.service-public.gouv.fr/vdd/3.5/part/zip/vosdroits-latest.zip",
+      "files": {
+        "F1029.xml": "62fc79e06f1335d1677203474c7f2a8cd471ec7692c1c43b2597e9268acde1f4",
+        "F1030.xml": "ea3da1d35b3e810f0a9293aa4e786a48ced52ec03b0021b1f863e3548926308f",
+        "F1124.xml": "8d482c15f25eb7d0c2a7143d2ea11a906378eeffbe9a8349a687bec4a4968658",
+        "F11966.xml": "2a0654e6940ffa85664cd935e4b3680404dac59b6365e038babc9966714fa3dd",
+        "F1318.xml": "dc3e1cea32ef7b5590e4a51ae0001bf360079eed86dfd08c99f017a7f79db868",
+        "F2038.xml": "b469f1fa166c4e6dc0a2c0f1bc933250e67b3e7418504834b4c09c764da2a4df",
+        "F2143.xml": "d39a4c6615c62631e8702b9e7a1fd457669a197c90127023ffea3d2288b157eb",
+        "F2326.xml": "e84b4fb935cc643927aee570ed16751be21091eb5e0eba464ef4ad256ecd4c4e",
+        "F3077.xml": "63726b5d080fdc320c7e90c7563fed1f27b05fab877b3432c8b6f8201bfef2b8",
+        "F308.xml": "8b1cf9857ac0c92be64eef1c03c7714bfc9ab415f0976314bfc91cd37352098b",
+        "F3180.xml": "0609a2ef21ea26a29a59c8bfab0185261902c694f17d7b520e2170c15ee42fbc",
+        "F32556.xml": "dda9a98d0f2cb54d49f3aaefe005a196a4386a3d0b5712046e57429c25434246",
+        "F32962.xml": "af73c5c2183e6b47a9ff56b414872af4ee1e7612d8e9852875f3feaeacfc6ae7",
+        "F33680.xml": "2dcd39fbeae0e27b1b9e19cf946f2b5be7c91f44195d270a5c89a68c12881cb5",
+        "F34068.xml": "a6d0c2b43aee952bd93953287f50dc2f1f697d601c67a927fbb219373f54b6c2",
+        "F34326.xml": "c3c9cc2e4d52a7f217757b19427f66cd42003b2ef6581c768f29ab157f1bc31d",
+        "F34667.xml": "8f1d138395b47937a2f6a8df316ff29f5f015a9de8264b89393927bf0f3461af",
+        "F35116.xml": "d4968686bc283c7bd905c43f291f81e4d350f0b74d8e9b3e1768499b9efb3aaf",
+        "F38579.xml": "6f795fe0757bdee3b5c11f5cf8deec8397ac9df8a6fcfa182b2815d9fef2f863",
+        "F967.xml": "ad3934e0edc094cdbee09e8794aa91e4a68989ca64a7f0fb34b5c3330575ebf5",
+        "N184.xml": "85569ce35bfd234dc4701df5417bf097bc02a7a986e104e6a4b57d8ce5d04f5d"
+      }
+    }
+  }
+}

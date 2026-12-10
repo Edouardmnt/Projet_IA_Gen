@@ -1,0 +1,6 @@
+requests>=2.31
+pandas>=2.0
+numpy>=1.26
+ollama>=0.4
+# Niveaux 1 et 3 : embeddings et cross-encoder (CPU)
+sentence-transformers>=3.0

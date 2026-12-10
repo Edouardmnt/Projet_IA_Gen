@@ -1,0 +1,22 @@
+# Données
+
+Instantané figé le **2026-12-10** (voir `manifest.json` : URL et empreinte SHA-256 de chaque fichier).
+Toutes les sources sont publiques, sous **Licence Ouverte 2.0 (Etalab)**. Aucune donnée personnelle.
+
+| Fichier | Source | Taille | Récupération |
+|---|---|---|---|
+| `raw/data_es_idf.csv` | [Data ES, ministère des Sports](https://equipements.sports.gouv.fr/explore/dataset/data-es/) filtrée sur `reg_nom = Île-de-France` | 30 084 équipements, 117 colonnes, 34 Mo | `scripts/download_data.py` |
+| `raw/service_public/*.xml` | [Fiches pratiques Service-Public Particuliers](https://www.data.gouv.fr/datasets/fiches-pratiques-et-ressources-de-service-public-gouv-fr-particuliers) (dump XML DILA, `vdd/3.5`) | 21 fiches | `scripts/download_data.py` |
+| `raw/pass_sport/decret_2026-830.txt` | [Décret n° 2026-830 du 28 août 2026](https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000054761806) relatif au Pass'Sport | à faire | **à la main** (Légifrance bloque les robots) : copier le texte intégral (visas + articles) |
+| `raw/pass_sport/sports_gouv_rentree_2026.txt` | [Page « Le dispositif pass Sport de retour pour la rentrée 2026 »](https://www.sports.gouv.fr/le-dispositif-pass-sport-de-retour-pour-la-rentree-2026-10272) | à faire | à la main ; vérifier la licence dans les mentions légales du site |
+
+`raw/` n'est pas versionné, car le CSV et le zip sont trop lourds pour Git. Pour garder **le même instantané**
+dans le binôme, partagez le dossier `raw/` (Drive, OneDrive…) au lieu de relancer le script : l'API renvoie
+des données mises à jour et les SHA-256 ne correspondraient plus.
+
+## Journal des choix du corpus
+
+- **2026-12-10** : le filtre par mots-clés sur le titre et le sujet faisait remonter 83 fiches, dont beaucoup
+  hors sujet (armes, chasse, animaux), parce que leur sujet est « Loisirs - Sports - Culture ». On le remplace
+  par une liste explicite de 21 fiches (`SP_FICHES` dans le script). Seules 2 fiches Service-Public citent le
+  pass Sport (F1029, F38579) : le décret et la page sports.gouv.fr complètent donc le corpus sur ce point.
