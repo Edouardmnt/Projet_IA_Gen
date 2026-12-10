@@ -21,6 +21,7 @@ pip install -r requirements.txt
 ollama pull qwen2.5:3b
 python scripts/download_data.py   # instantané des données, voir data/README.md
 python scripts/build_corpus.py     # documents en Markdown dans data/corpus/
+python scripts/build_equipment_cards.py  # une fiche texte par équipement
 python tests/check_cases.py        # vérifie le jeu de test contre les données
 ```
 

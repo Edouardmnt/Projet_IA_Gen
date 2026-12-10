@@ -1,4 +1,5 @@
 Source : https://www.sports.gouv.fr/le-dispositif-pass-sport-de-retour-pour-la-rentree-2026-10272 (récupéré le 2026-12-10)
+© www.sports.gouv.fr — communiqué de presse du 29 août 2026, reproduit sans modification du fond (document officiel librement réutilisable, art. L122-5 CPI, avec mention de la source).
 
 # Le dispositif pass Sport de retour pour la rentrée 2026
 

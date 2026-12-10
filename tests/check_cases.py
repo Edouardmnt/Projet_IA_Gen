@@ -9,6 +9,7 @@ Usage : python tests/check_cases.py
 from __future__ import annotations
 
 import csv
+import gzip
 import json
 import sys
 from collections import Counter
@@ -36,8 +37,14 @@ def main() -> int:
         for row in csv.DictReader(f, delimiter=";"):
             equips[row["equip_numero"]] = row
 
+    cards_path = ROOT / "data" / "equipements" / "cards.jsonl.gz"
+    with gzip.open(cards_path, "rt", encoding="utf-8") as f:
+        card_ids = {json.loads(line)["id"] for line in f}
+
     for c in cases:
         for s in c.get("sources", []):
+            if "equip" in s and s["equip"] not in card_ids:
+                errors.append(f"{c['id']} : pas de fiche équipement pour {s['equip']}")
             if "doc" in s:
                 text = corpus.get(s["doc"])
                 if text is None:
