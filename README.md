@@ -22,6 +22,7 @@ ollama pull qwen2.5:3b
 python scripts/download_data.py   # instantané des données, voir data/README.md
 python scripts/build_corpus.py     # documents en Markdown dans data/corpus/
 python scripts/build_equipment_cards.py  # une fiche texte par équipement
+python scripts/build_index.py      # index d'embeddings du niveau 1 (45 min sur CPU, une seule fois)
 python tests/check_cases.py        # vérifie le jeu de test contre les données
 ```
 
@@ -48,7 +49,9 @@ Protocole, identique pour tous les niveaux :
 - Recall@5 : part des sources attendues (extrait d'un document ou identifiant d'équipement) dans les
   5 premiers passages consultés ; indépendant du découpage ;
 - pass^3 : un cas multi-étapes compte s'il est réussi avec les 3 graines ;
-- latence : temps de réponse complet, modèle déjà chargé en mémoire.
+- citations correctes : parmi les cas à réponse, part des réponses qui citent un passage contenant une source attendue ;
+- latence : temps de réponse complet, modèle déjà chargé en mémoire, sur la 1re graine seulement
+  (aux suivantes, le cache d'Ollama raccourcit la lecture des passages).
 
 ## Arborescence
 
@@ -69,7 +72,7 @@ results.csv  une ligne par essai (niveau, cas, graine, date, métriques)
 | 1 | 10/12 | Données : instantané Data ES, Service-Public et pass Sport ; corpus Markdown | fait |
 | 2 | 10-11/12 | Jeu de test de 40 cas (20 documents, 10 multi-étapes, 5 sans réponse, 5 ambigus), **figé avant le niveau 1** | fait, figé le 10/12 (`tests/cases.json`) |
 | 3 | 11/12 | Niveau 0 + boucle d'évaluation + `results.csv` | fait le 10/12 (exact 3 % sur les cas documents et multi-étapes) |
-| 4 | 12-13/12 | Niveau 1 : découpage, BM25, embeddings, RRF, citations, abstention | à faire |
+| 4 | 12-13/12 | Niveau 1 : découpage, BM25, embeddings, RRF, citations, abstention | fait le 10/12 |
 | 5 | 14-15/12 | Niveau 2 : agent et 5 outils, confirmation avant réservation | à faire |
 | 6 | 16/12 | Niveau 3 : reranking cross-encoder | à faire |
 | 7 | 17-18/12 | Évaluation complète, pass^3, comparaison cas par cas, 5 erreurs commentées par niveau | à faire |
