@@ -1,4 +1,4 @@
-"""Recherche de passages : découpage du corpus, BM25 et fusion RRF, écrits sans framework.
+"""Recherche hybride : BM25 + embeddings, fusionnés par RRF. BM25 et RRF sont écrits sans framework.
 
 Un passage est un dict : {"id", "text"} + {"doc"} (document de data/corpus/) ou {"equip"}
 (fiche équipement Data ES). Ce sont les clés que lit src/scoring.py pour le Recall@5.
@@ -6,12 +6,16 @@ Un passage est un dict : {"id", "text"} + {"doc"} (document de data/corpus/) ou 
 from __future__ import annotations
 
 import gzip
+import hashlib
 import heapq
 import json
 import math
 import re
 from collections import Counter, defaultdict
+from functools import lru_cache
 from pathlib import Path
+
+import numpy as np
 
 from src.scoring import normalize
 
@@ -161,3 +165,71 @@ def rrf(rankings: list[list[int]], k: int = 60) -> list[int]:
         for rank, i in enumerate(ranking, start=1):
             scores[i] += 1 / (k + rank)
     return sorted(scores, key=lambda i: (-scores[i], i))
+
+
+# ------------------------------------------------------------------ embeddings
+
+EMBED_MODEL = "intfloat/multilingual-e5-small"  # multilingue, 384 dimensions, lit 512 jetons
+INDEX_DIR = ROOT / "data" / "index"             # ignoré par Git, reconstruit à la demande
+
+
+class Embeddings:
+    """Recherche sémantique : cosinus entre le vecteur de la question et ceux des passages.
+
+    Les vecteurs sont calculés une seule fois. Le nom du fichier contient une empreinte des textes
+    et du modèle : si l'un des deux change, l'index est recalculé au lieu d'être réutilisé à tort.
+    """
+
+    def __init__(self, texts: list[str], model_name: str = EMBED_MODEL):
+        # Import ici : torch met plusieurs secondes à charger, inutile pour BM25 seul.
+        from sentence_transformers import SentenceTransformer
+        self.model = SentenceTransformer(model_name, device="cpu")
+        digest = hashlib.sha256("\0".join([model_name, *texts]).encode("utf-8")).hexdigest()[:12]
+        path = INDEX_DIR / f"embeddings_{digest}.npy"
+        if path.exists():
+            self.vectors = np.load(path)
+        else:
+            print(f"Calcul des vecteurs de {len(texts)} passages (une seule fois, plusieurs minutes)…", flush=True)
+            # « passage: » et « query: » : préfixes avec lesquels les modèles E5 ont été entraînés.
+            self.vectors = self._encode([f"passage: {t}" for t in texts], progress=True)
+            INDEX_DIR.mkdir(parents=True, exist_ok=True)
+            np.save(path, self.vectors)
+
+    def _encode(self, texts: list[str], progress: bool = False) -> np.ndarray:
+        # Vecteurs de norme 1 : le produit scalaire est alors égal au cosinus.
+        return np.asarray(self.model.encode(texts, batch_size=32, normalize_embeddings=True,
+                                            show_progress_bar=progress), dtype=np.float32)
+
+    def search(self, query: str, k: int) -> list[tuple[int, float]]:
+        scores = self.vectors @ self._encode([f"query: {query}"])[0]
+        order = np.argsort(-scores, kind="stable")[:k]
+        return [(int(i), float(scores[i])) for i in order]
+
+
+# ----------------------------------------------------------- recherche hybride
+
+DEPTH = 50  # passages gardés dans chaque classement avant la fusion
+
+
+class Retriever:
+    def __init__(self):
+        self.passages = load_passages()
+        texts = [p["text"] for p in self.passages]
+        self.bm25 = BM25(texts)
+        self.embeddings = Embeddings(texts)
+
+    def search(self, query: str, k: int = 5) -> list[dict]:
+        lexical = [i for i, _ in self.bm25.search(query, DEPTH)]
+        semantic = [i for i, _ in self.embeddings.search(query, DEPTH)]
+        return [self.passages[i] for i in rrf([lexical, semantic])[:k]]
+
+
+@lru_cache(maxsize=1)
+def get_retriever() -> Retriever:
+    """Chargé au premier appel, puis gardé en mémoire."""
+    return Retriever()
+
+
+def search(query: str, k: int = 5) -> list[dict]:
+    """Les k meilleurs passages pour la question (réutilisé par les niveaux 2 et 3)."""
+    return get_retriever().search(query, k)
