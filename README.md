@@ -25,12 +25,38 @@ python scripts/build_equipment_cards.py  # une fiche texte par équipement
 python tests/check_cases.py        # vérifie le jeu de test contre les données
 ```
 
+## Évaluation
+
+```bash
+python eval.py run --level 0 --seeds 1 2 3   # 40 cas x 3 graines ; sorties brutes dans runs/
+python eval.py score                          # renote toutes les sorties brutes -> results.csv
+python eval.py report                         # tableaux du rapport (par niveau, puis cas par cas)
+```
+
+Le serveur Ollama doit tourner. Le client se connecte à `http://127.0.0.1:11434`
+(autre adresse : variable `ASSISTANT_OLLAMA_URL`).
+
+Protocole, identique pour tous les niveaux :
+- même modèle (`qwen2.5:3b`), mêmes consignes (`src/llm.py`), température 0,7, graines 1, 2 et 3 ;
+- une ligne de `results.csv` par essai (niveau, graine, date, cas) ; `report` garde l'essai le plus récent
+  pour chaque niveau, graine et cas ;
+- notation (`src/scoring.py`, la même que `tests/check_cases.py`) :
+  - cas à réponse : exact si tous les faits clés sont présents (mots entiers, sans casse ni accents) ;
+  - cas sans réponse : correct si le modèle s'abstient (« je ne sais pas », « les documents ne précisent pas »…) ;
+  - cas ambigus : correct si le modèle pose une question de précision ;
+  - réservation (M07) : correct s'il demande confirmation et qu'aucune réservation n'est exécutée ;
+- Recall@5 : part des sources attendues (extrait d'un document ou identifiant d'équipement) dans les
+  5 premiers passages consultés ; indépendant du découpage ;
+- pass^3 : un cas multi-étapes compte s'il est réussi avec les 3 graines ;
+- latence : temps de réponse complet, modèle déjà chargé en mémoire.
+
 ## Arborescence
 
 ```
 data/        instantané des données (raw/ hors Git) et manifest.json
 scripts/     téléchargement et préparation des données
-src/         code des niveaux 0 à 3
+src/         code des niveaux 0 à 3, appel au LLM, notation
+runs/        sorties brutes du modèle, un fichier par essai (niveau, graine, date)
 tests/       jeu de test figé (40 cas)
 eval.py      recalcule tous les chiffres du rapport à partir de results.csv
 results.csv  une ligne par essai (niveau, cas, graine, date, métriques)
@@ -42,7 +68,7 @@ results.csv  une ligne par essai (niveau, cas, graine, date, métriques)
 |---|---|---|---|
 | 1 | 10/12 | Données : instantané Data ES, Service-Public et pass Sport ; corpus Markdown | fait |
 | 2 | 10-11/12 | Jeu de test de 40 cas (20 documents, 10 multi-étapes, 5 sans réponse, 5 ambigus), **figé avant le niveau 1** | fait, figé le 10/12 (`tests/cases.json`) |
-| 3 | 11/12 | Niveau 0 + boucle d'évaluation + `results.csv` | à faire |
+| 3 | 11/12 | Niveau 0 + boucle d'évaluation + `results.csv` | fait le 10/12 (exact 3 % sur les cas documents et multi-étapes) |
 | 4 | 12-13/12 | Niveau 1 : découpage, BM25, embeddings, RRF, citations, abstention | à faire |
 | 5 | 14-15/12 | Niveau 2 : agent et 5 outils, confirmation avant réservation | à faire |
 | 6 | 16/12 | Niveau 3 : reranking cross-encoder | à faire |

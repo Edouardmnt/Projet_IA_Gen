@@ -13,31 +13,15 @@ from __future__ import annotations
 import csv
 import gzip
 import json
-import re
 import sys
-import unicodedata
 from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from src.scoring import contains, facts_ok  # noqa: E402
+
 EXPECTED = {"doc": 20, "multi": 10, "no_answer": 5, "ambiguous": 5}
-
-
-def normalize(text: str) -> str:
-    """Minuscules, sans accents, apostrophes unifiées."""
-    text = unicodedata.normalize("NFKD", text.lower().replace("’", "'"))
-    return "".join(ch for ch in text if not unicodedata.combining(ch))
-
-
-def contains(text: str, phrase: str) -> bool:
-    """Vrai si `phrase` apparaît dans `text` en mots entiers (casse et accents ignorés)."""
-    pattern = r"(?<!\w)" + re.escape(normalize(phrase)) + r"(?!\w)"
-    return re.search(pattern, normalize(text)) is not None
-
-
-def facts_ok(text: str, key_facts: list[list[str]]) -> bool:
-    """Chaque groupe doit être satisfait par au moins une de ses formulations."""
-    return all(any(contains(text, alt) for alt in group) for group in key_facts)
 
 
 def main() -> int:
