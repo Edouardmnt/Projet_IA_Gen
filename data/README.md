@@ -7,8 +7,10 @@ Toutes les sources sont publiques, sous **Licence Ouverte 2.0 (Etalab)**. Aucune
 |---|---|---|---|
 | `raw/data_es_idf.csv` | [Data ES, ministère des Sports](https://equipements.sports.gouv.fr/explore/dataset/data-es/) filtrée sur `reg_nom = Île-de-France` | 30 084 équipements, 117 colonnes, 34 Mo | `scripts/download_data.py` |
 | `raw/service_public/*.xml` | [Fiches pratiques Service-Public Particuliers](https://www.data.gouv.fr/datasets/fiches-pratiques-et-ressources-de-service-public-gouv-fr-particuliers) (dump XML DILA, `vdd/3.5`) | 21 fiches | `scripts/download_data.py` |
-| `raw/pass_sport/decret_2026-830.txt` | [Décret n° 2026-830 du 28 août 2026](https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000054761806) relatif au Pass'Sport | à faire | **à la main** (Légifrance bloque les robots) : copier le texte intégral (visas + articles) |
-| `raw/pass_sport/sports_gouv_rentree_2026.txt` | [Page « Le dispositif pass Sport de retour pour la rentrée 2026 »](https://www.sports.gouv.fr/le-dispositif-pass-sport-de-retour-pour-la-rentree-2026-10272) | à faire | à la main ; vérifier la licence dans les mentions légales du site |
+| `raw/pass_sport/decret_2026-830.txt` | [Décret n° 2026-830 du 28 août 2026](https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000054761806) relatif au Pass'Sport | texte intégral, articles 1 à 9 | récupéré le 2026-12-10 et nettoyé (liens et menus retirés) |
+| `raw/pass_sport/sports_gouv_rentree_2026.txt` | [Page « Le dispositif pass Sport de retour pour la rentrée 2026 »](https://www.sports.gouv.fr/le-dispositif-pass-sport-de-retour-pour-la-rentree-2026-10272) | communiqué du 29 août 2026 | récupéré le 2026-12-10 ; licence à vérifier dans les mentions légales du site |
+
+`corpus/` contient les 23 documents convertis en Markdown par `scripts/build_corpus.py` ; il est versionné, c'est lui que le RAG indexe et que le jeu de test cite.
 
 `raw/` n'est pas versionné, car le CSV et le zip sont trop lourds pour Git. Pour garder **le même instantané**
 dans le binôme, partagez le dossier `raw/` (Drive, OneDrive…) au lieu de relancer le script : l'API renvoie

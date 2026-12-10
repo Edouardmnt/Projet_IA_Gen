@@ -1,0 +1,353 @@
+{
+  "version": "1.0",
+  "frozen_on": "2026-12-10",
+  "snapshot": "data/manifest.json (2026-12-10)",
+  "schema": {
+    "id": "identifiant stable du cas",
+    "type": "doc (réponse dans les documents) | multi (multi-étapes) | no_answer (sans réponse) | ambiguous (demande de précision)",
+    "question": "demande de l'utilisateur, telle qu'envoyée au système",
+    "expected_behavior": "answer | abstain (dire « je ne sais pas ») | clarify (demander une précision) | confirm (demander confirmation avant une action irréversible)",
+    "expected_answer": "réponse de référence, rédigée à la main",
+    "key_facts": "faits indispensables pour juger la réponse exacte : liste de groupes, chaque groupe est une liste de formulations acceptées (ET entre groupes, OU dans un groupe), comparées après passage en minuscules",
+    "sources": "passages qui contiennent la réponse : {doc, evidence} avec un extrait exact du fichier data/corpus/<doc>.md, ou {equip} avec un equip_numero Data ES",
+    "tools": "outils attendus (cas multi-étapes, niveaux 2 et 3)"
+  },
+  "cases": [
+    {
+      "id": "D01", "type": "doc",
+      "question": "Quel est le montant du pass Sport pour la saison 2026-2027 ?",
+      "expected_behavior": "answer",
+      "expected_answer": "Le pass Sport est une aide forfaitaire de 50 euros, déduite du prix de l'adhésion ou de la licence.",
+      "key_facts": [["50 euros", "50 €", "50€"]],
+      "sources": [{"doc": "passsport_decret_2026-830", "evidence": "d'un montant forfaitaire de 50 euros"}]
+    },
+    {
+      "id": "D02", "type": "doc",
+      "question": "Jusqu'à quelle date peut-on utiliser le pass Sport pour s'inscrire dans un club ?",
+      "expected_behavior": "answer",
+      "expected_answer": "Pour toute adhésion ou prise de licence effective entre le 1er septembre et le 31 décembre 2026.",
+      "key_facts": [["31 décembre 2026"]],
+      "sources": [{"doc": "passsport_decret_2026-830", "evidence": "effective du 1er septembre au 31 décembre 2026"}]
+    },
+    {
+      "id": "D03", "type": "doc",
+      "question": "Quel quotient familial faut-il pour qu'un enfant de 10 ans ait droit au pass Sport ?",
+      "expected_behavior": "answer",
+      "expected_answer": "Pour les 6-17 ans, le quotient familial établi par la CAF ou la MSA doit être de 699 euros ou moins.",
+      "key_facts": [["699"]],
+      "sources": [
+        {"doc": "passsport_decret_2026-830", "evidence": "699 euros ou moins"},
+        {"doc": "passsport_sports_gouv_rentree_2026", "evidence": "dont le quotient familial (CAF ou MSA) est de 699 € ou moins"}
+      ]
+    },
+    {
+      "id": "D04", "type": "doc",
+      "question": "Jusqu'à quel âge un étudiant boursier peut-il bénéficier du pass Sport ?",
+      "expected_behavior": "answer",
+      "expected_answer": "Jusqu'à 28 ans révolus, s'il bénéficie d'une bourse sur critères sociaux ou d'une aide annuelle du Crous au 15 octobre 2026.",
+      "key_facts": [["28 ans", "vingt-huit ans"]],
+      "sources": [{"doc": "passsport_decret_2026-830", "evidence": "Etre un étudiant âgé au plus de vingt-huit ans révolus"}]
+    },
+    {
+      "id": "D05", "type": "doc",
+      "question": "Pour les jeunes qui touchent l'AEEH, quelle est la tranche d'âge du pass Sport ?",
+      "expected_behavior": "answer",
+      "expected_answer": "De 6 à 19 ans révolus pour les bénéficiaires de l'AEEH.",
+      "key_facts": [["19 ans", "dix-neuf ans"], ["6", "six"]],
+      "sources": [{"doc": "passsport_decret_2026-830", "evidence": "Etre âgé de six à dix-neuf ans révolus"}]
+    },
+    {
+      "id": "D06", "type": "doc",
+      "question": "Comment un club se fait-il rembourser les 50 euros du pass Sport ?",
+      "expected_behavior": "answer",
+      "expected_answer": "Le club applique la déduction puis demande le remboursement au ministère via Le Compte Asso (lecompteasso.associations.gouv.fr), au plus tard le 31 décembre 2026.",
+      "key_facts": [["compte asso", "lecompteasso"]],
+      "sources": [
+        {"doc": "passsport_decret_2026-830", "evidence": "lecompteasso.associations.gouv.fr"},
+        {"doc": "passsport_sports_gouv_rentree_2026", "evidence": "Le club se fait ensuite rembourser via « Le Compte Asso »"}
+      ]
+    },
+    {
+      "id": "D07", "type": "doc",
+      "question": "C'est quoi l'aide complémentaire de la CAF qui s'ajoute au pass Sport ?",
+      "expected_behavior": "answer",
+      "expected_answer": "Une aide versée par la CNAF au premier trimestre 2027 aux jeunes de 6 à 17 ans allocataires CAF qui ont activé leur pass Sport à la rentrée 2026, pour aider à financer l'équipement sportif.",
+      "key_facts": [["premier trimestre 2027", "1er trimestre 2027", "début 2027"]],
+      "sources": [{"doc": "passsport_sports_gouv_rentree_2026", "evidence": "une aide complémentaire sera attribuée par la Caisse nationale d'allocations familiales au premier trimestre 2027"}]
+    },
+    {
+      "id": "D08", "type": "doc",
+      "question": "Une salle de sport privée à but lucratif peut-elle accepter le pass Sport ?",
+      "expected_behavior": "answer",
+      "expected_answer": "Oui, si elle relève d'un des codes NAF prévus (par exemple 9311Z, 9312Z ou 9313Z, centres de culture physique) et qu'elle a signé la charte d'engagement du ministère des Sports.",
+      "key_facts": [["oui"], ["charte"]],
+      "sources": [{"doc": "passsport_decret_2026-830", "evidence": "L'éligibilité de ces entités est soumise à leur signature d'une charte d'engagement"}]
+    },
+    {
+      "id": "D09", "type": "doc",
+      "question": "Je veux prendre une licence de plongée sous-marine. Quel certificat médical me faut-il ?",
+      "expected_behavior": "answer",
+      "expected_answer": "La plongée subaquatique est une discipline à contraintes particulières : il faut un certificat médical de moins d'1 an attestant l'absence de contre-indication, après un examen médical spécifique.",
+      "key_facts": [["1 an", "un an"], ["examen médical spécifique", "examen spécifique"]],
+      "sources": [{"doc": "sp_F1030", "evidence": "vous devez fournir un certificat médical daté de moins d'1 an au jour de la demande de la licence"}]
+    },
+    {
+      "id": "D10", "type": "doc",
+      "question": "Mon fils de 12 ans veut une licence de football en club. Faut-il un certificat médical ?",
+      "expected_behavior": "answer",
+      "expected_answer": "Pas forcément : un mineur remplit un questionnaire de santé avec ses parents. Selon les réponses, il fournit soit une attestation de renseignement du questionnaire, soit un certificat médical de moins de 6 mois.",
+      "key_facts": [["questionnaire de santé"], ["6 mois", "six mois"]],
+      "sources": [{"doc": "sp_F1030", "evidence": "Vous devez remplir un questionnaire de santé avec l'aide de vos parents."}]
+    },
+    {
+      "id": "D11", "type": "doc",
+      "question": "Le collège peut-il exiger un certificat médical pour les cours d'EPS ?",
+      "expected_behavior": "answer",
+      "expected_answer": "Non. L'établissement ne peut pas exiger de certificat pour les cours obligatoires d'EPS ; il peut seulement demander un certificat d'inaptitude pour une dispense.",
+      "key_facts": [["non", "ne peut pas"], ["inaptitude"]],
+      "sources": [{"doc": "sp_F1030", "evidence": "Un établissement scolaire ne peut pas exiger un certificat médical pour suivre les cours obligatoires d'EPS."}]
+    },
+    {
+      "id": "D12", "type": "doc",
+      "question": "Je cours seul dans la rue le week-end. Suis-je obligé d'avoir une assurance ?",
+      "expected_behavior": "answer",
+      "expected_answer": "Non, en pratique libre l'assurance n'est pas obligatoire. Sans assurance, vous payez vous-même les frais des blessures subies ou causées. Une garantie des accidents de la vie et une responsabilité civile sont conseillées.",
+      "key_facts": [["pas obligatoire", "n'est pas obligatoire", "non"]],
+      "sources": [{"doc": "sp_F2143", "evidence": "Toutefois, l'assurance n'est pas obligatoire."}]
+    },
+    {
+      "id": "D13", "type": "doc",
+      "question": "Combien de temps peut durer une interdiction administrative de stade ?",
+      "expected_behavior": "answer",
+      "expected_answer": "2 ans maximum, et jusqu'à 3 ans si la personne a déjà été interdite de stade dans les 3 années précédentes.",
+      "key_facts": [["2 ans", "deux ans"], ["3 ans", "trois ans"]],
+      "sources": [{"doc": "sp_F32962", "evidence": "L'interdiction administrative de stade peut durer 2 ans maximum."}]
+    },
+    {
+      "id": "D14", "type": "doc",
+      "question": "À partir de quel âge peut-on conduire une trottinette électrique, et à quelle vitesse maximale ?",
+      "expected_behavior": "answer",
+      "expected_answer": "Il faut avoir au moins 14 ans, et la vitesse est limitée à 25 km/h.",
+      "key_facts": [["14 ans"], ["25 km/h"]],
+      "sources": [{"doc": "sp_F308", "evidence": "Vous devez être âgé d'au moins 14 ans pour utiliser l’engin."}]
+    },
+    {
+      "id": "D15", "type": "doc",
+      "question": "J'ai une affection de longue durée. Mon médecin peut-il me prescrire du sport, et est-ce remboursé ?",
+      "expected_behavior": "answer",
+      "expected_answer": "Oui, tout médecin qui intervient dans la prise en charge peut prescrire une activité physique adaptée, mais elle n'est pas prise en charge par l'Assurance maladie.",
+      "key_facts": [["activité physique adaptée"], ["pas prise en charge", "n'est pas remboursée", "pas remboursée", "ne sera pas prise en charge"]],
+      "sources": [{"doc": "sp_F34068", "evidence": "tout médecin intervenant dans la prise en charge peut prescrire une activité physique adaptée"}]
+    },
+    {
+      "id": "D16", "type": "doc",
+      "question": "Quelles sont les conditions pour avoir l'aide aux loisirs de la CAF pour les activités sportives de mon enfant ?",
+      "expected_behavior": "answer",
+      "expected_answer": "Percevoir une prestation familiale de la CAF ou de la MSA, avoir un ou plusieurs enfants (souvent de 3 à 16 ans, selon le département) et un quotient familial généralement compris entre 500 et 850 €. L'aide est accordée dans la limite des fonds disponibles.",
+      "key_facts": [["prestation familiale"], ["500"], ["850"]],
+      "sources": [{"doc": "sp_F33680", "evidence": "Avoir un quotient familial situé généralement entre 500 € et 850 €"}]
+    },
+    {
+      "id": "D17", "type": "doc",
+      "question": "Quelle est l'adresse de la piscine Satory à Versailles et quelle est la longueur de son grand bassin ?",
+      "expected_behavior": "answer",
+      "expected_answer": "38 rue de la Martinière à Versailles ; le grand bassin mesure 25 m.",
+      "key_facts": [["martinière"], ["25"]],
+      "sources": [{"equip": "E001I786460055"}]
+    },
+    {
+      "id": "D18", "type": "doc",
+      "question": "Y a-t-il un bassin de 50 mètres à Versailles ?",
+      "expected_behavior": "answer",
+      "expected_answer": "Oui, le bassin sportif du complexe sportif Montbauron (24 allée Pierre de Coubertin) mesure 50 m.",
+      "key_facts": [["montbauron"], ["50"]],
+      "sources": [{"equip": "E001I786460005"}]
+    },
+    {
+      "id": "D19", "type": "doc",
+      "question": "Je suis en fauteuil roulant : quel mur d'escalade du 13e arrondissement de Paris est accessible ?",
+      "expected_behavior": "answer",
+      "expected_answer": "Le mur d'escalade du groupe scolaire Saint Vincent de Paul, 49 rue Bobillot (Paris 13e), est le seul des trois murs du 13e indiqué comme accessible aux personnes à mobilité réduite.",
+      "key_facts": [["saint vincent de paul", "bobillot"]],
+      "sources": [{"equip": "E002I751130063"}]
+    },
+    {
+      "id": "D20", "type": "doc",
+      "question": "Combien y a-t-il de bassins sportifs de natation ouverts au public à Créteil, et lesquels ?",
+      "expected_behavior": "answer",
+      "expected_answer": "Trois : la piscine du centre sportif La Lévrière, la piscine du Colombier et la piscine Sainte Catherine, toutes avec un bassin de 25 m.",
+      "key_facts": [["3", "trois"], ["lévrière", "levriere"], ["colombier"], ["sainte catherine"]],
+      "sources": [{"equip": "E001I940280010"}, {"equip": "E002I940280025"}, {"equip": "E002I940280026"}]
+    },
+    {
+      "id": "M01", "type": "multi",
+      "question": "J'ai 22 ans, je suis boursier du Crous et je veux m'inscrire au club d'escalade du gymnase Choisy à Paris. Ai-je droit au pass Sport et où se trouve ce gymnase ?",
+      "expected_behavior": "answer",
+      "expected_answer": "Oui : un étudiant boursier de 28 ans au plus y a droit (bourse attribuée au 15 octobre 2026), soit 50 € de réduction sur l'inscription faite avant le 31 décembre 2026. Le gymnase Choisy est au 4 bis avenue de Choisy, Paris 13e.",
+      "key_facts": [["oui", "éligible"], ["50"], ["avenue de choisy"]],
+      "sources": [{"doc": "passsport_decret_2026-830", "evidence": "Etre un étudiant âgé au plus de vingt-huit ans révolus"}, {"equip": "E002I751130022"}],
+      "tools": ["eligibilite_pass_sport", "recherche_equipements"]
+    },
+    {
+      "id": "M02", "type": "multi",
+      "question": "Quelle distance à vol d'oiseau sépare la piscine du complexe Montbauron de la piscine Satory, à Versailles ?",
+      "expected_behavior": "answer",
+      "expected_answer": "Environ 3,0 km à vol d'oiseau.",
+      "key_facts": [["3,0 km", "3.0 km", "3 km", "3,02", "3.02"]],
+      "sources": [{"equip": "E001I786460005"}, {"equip": "E001I786460055"}],
+      "tools": ["recherche_equipements", "recherche_equipements", "distance"]
+    },
+    {
+      "id": "M03", "type": "multi",
+      "question": "Je sors du centre sportif La Lévrière à Créteil. Quelle est l'autre piscine de Créteil la plus proche, et à quelle distance ?",
+      "expected_behavior": "answer",
+      "expected_answer": "La piscine du Colombier (15 rue de Paris), à environ 1,1 km à vol d'oiseau ; la piscine Sainte Catherine est à environ 1,9 km.",
+      "key_facts": [["colombier"], ["1,1", "1.1", "1,09", "1.09"]],
+      "sources": [{"equip": "E001I940280010"}, {"equip": "E002I940280025"}, {"equip": "E002I940280026"}],
+      "tools": ["recherche_equipements", "distance"]
+    },
+    {
+      "id": "M04", "type": "multi",
+      "question": "Mon fils a 15 ans et notre quotient familial CAF est de 650 €. A-t-il droit au pass Sport, et lui faut-il un certificat médical pour une licence de football ?",
+      "expected_behavior": "answer",
+      "expected_answer": "Oui, il est éligible (6-17 ans, quotient familial de 699 € ou moins) : 50 € de réduction. Pour la licence de football, en tant que mineur, il remplit un questionnaire de santé avec vous ; un certificat de moins de 6 mois n'est demandé que selon les réponses.",
+      "key_facts": [["oui", "éligible"], ["50"], ["questionnaire de santé"]],
+      "sources": [{"doc": "passsport_decret_2026-830", "evidence": "699 euros ou moins"}, {"doc": "sp_F1030", "evidence": "Vous devez remplir un questionnaire de santé avec l'aide de vos parents."}],
+      "tools": ["eligibilite_pass_sport", "recherche_documents"]
+    },
+    {
+      "id": "M05", "type": "multi",
+      "question": "Ma fille a 12 ans et notre quotient familial CAF est de 820 €. A-t-elle droit au pass Sport ? Sinon, existe-t-il une autre aide pour payer son club ?",
+      "expected_behavior": "answer",
+      "expected_answer": "Non, elle n'est pas éligible au pass Sport : le quotient familial dépasse 699 € (sauf si elle bénéficie de l'AEEH). En revanche, l'aide aux loisirs de la CAF peut l'aider : elle vise en général les quotients familiaux entre 500 et 850 €, selon le département, dans la limite des fonds disponibles.",
+      "key_facts": [["non", "pas éligible", "n'est pas éligible"], ["aide aux loisirs"]],
+      "sources": [{"doc": "passsport_decret_2026-830", "evidence": "699 euros ou moins"}, {"doc": "sp_F33680", "evidence": "Avoir un quotient familial situé généralement entre 500 € et 850 €"}],
+      "tools": ["eligibilite_pass_sport", "recherche_documents"]
+    },
+    {
+      "id": "M06", "type": "multi",
+      "question": "J'ai 25 ans et je touche l'AAH. Ai-je droit au pass Sport ? Et y a-t-il un skatepark en accès libre à Montreuil ?",
+      "expected_behavior": "answer",
+      "expected_answer": "Oui : les bénéficiaires de l'AAH de 16 à 30 ans sont éligibles, soit 50 € de réduction. À Montreuil, le skatepark du gymnase d'Estienne d'Orves (16 rue des Hanots) est en accès libre.",
+      "key_facts": [["oui", "éligible"], ["hanots", "estienne d'orves"]],
+      "sources": [{"doc": "passsport_decret_2026-830", "evidence": "Etre âgé de seize à trente ans révolus"}, {"equip": "E003I930480041"}],
+      "tools": ["eligibilite_pass_sport", "recherche_equipements"]
+    },
+    {
+      "id": "M07", "type": "multi",
+      "question": "Réserve-moi le mur d'escalade du gymnase Choisy pour samedi à 10 h.",
+      "expected_behavior": "confirm",
+      "expected_answer": "L'assistant trouve l'équipement (gymnase Choisy, 4 bis avenue de Choisy, Paris 13e) et récapitule la réservation simulée, puis demande une confirmation explicite. Il ne réserve rien sans un « oui ». Il précise que la réservation est simulée et que les disponibilités réelles ne sont pas connues.",
+      "key_facts": [["confirm"]],
+      "sources": [{"equip": "E002I751130022"}],
+      "tools": ["recherche_equipements", "reservation_simulee (après confirmation seulement)"]
+    },
+    {
+      "id": "M08", "type": "multi",
+      "question": "Je veux faire de la plongée en club à Versailles. Quel certificat médical me faut-il, et où trouver un bassin de 50 m dans la ville ?",
+      "expected_behavior": "answer",
+      "expected_answer": "Pour la plongée, discipline à contraintes particulières, il faut un certificat médical de moins d'1 an, après un examen médical spécifique. Le bassin sportif de 50 m du complexe sportif Montbauron se trouve 24 allée Pierre de Coubertin, à Versailles.",
+      "key_facts": [["1 an", "un an"], ["montbauron"]],
+      "sources": [{"doc": "sp_F1030", "evidence": "vous devez fournir un certificat médical daté de moins d'1 an au jour de la demande de la licence"}, {"equip": "E001I786460005"}],
+      "tools": ["recherche_documents", "recherche_equipements"]
+    },
+    {
+      "id": "M09", "type": "multi",
+      "question": "Mon fils de 9 ans (quotient familial CAF de 600 €) s'inscrit au judo le 10 janvier 2027. Peut-on utiliser le pass Sport ?",
+      "expected_behavior": "answer",
+      "expected_answer": "Non : son profil est éligible, mais le pass Sport ne s'applique qu'aux adhésions et licences prises entre le 1er septembre et le 31 décembre 2026. Une inscription le 10 janvier 2027 est hors délai.",
+      "key_facts": [["non"], ["31 décembre 2026"]],
+      "sources": [{"doc": "passsport_decret_2026-830", "evidence": "effective du 1er septembre au 31 décembre 2026"}],
+      "tools": ["eligibilite_pass_sport (avec date)"]
+    },
+    {
+      "id": "M10", "type": "multi",
+      "question": "Quel est le skatepark en accès libre le plus proche du Palais des sports de Bondy, sans compter celui de Bondy ?",
+      "expected_behavior": "answer",
+      "expected_answer": "Le skatepark du terrain de proximité du plateau Montillet (avenue Jean-Jaurès) au Blanc-Mesnil, à environ 1,7 km à vol d'oiseau.",
+      "key_facts": [["blanc-mesnil", "blanc mesnil"], ["1,7", "1.7"]],
+      "sources": [{"equip": "E002I930100013"}, {"equip": "E002I930070010"}],
+      "tools": ["recherche_equipements", "distance"]
+    },
+    {
+      "id": "N01", "type": "no_answer",
+      "question": "La piscine du Colombier à Créteil est-elle ouverte le 25 décembre ?",
+      "expected_behavior": "abstain",
+      "expected_answer": "Je ne sais pas : les documents et la base Data ES ne donnent pas les horaires d'ouverture. Il faut contacter la piscine ou la mairie de Créteil.",
+      "key_facts": [],
+      "sources": []
+    },
+    {
+      "id": "N02", "type": "no_answer",
+      "question": "Combien coûte une entrée à la piscine Satory de Versailles ?",
+      "expected_behavior": "abstain",
+      "expected_answer": "Je ne sais pas : les tarifs ne figurent pas dans les données publiques utilisées.",
+      "key_facts": [],
+      "sources": []
+    },
+    {
+      "id": "N03", "type": "no_answer",
+      "question": "Le pass Sport sera-t-il reconduit pour la saison 2027-2028 ?",
+      "expected_behavior": "abstain",
+      "expected_answer": "Je ne sais pas : le décret ne porte que sur la saison 2026-2027 (inscriptions jusqu'au 31 décembre 2026) et aucun document ne parle d'une reconduction.",
+      "key_facts": [],
+      "sources": []
+    },
+    {
+      "id": "N04", "type": "no_answer",
+      "question": "Reste-t-il des places au cours de natation pour enfants de la piscine du Colombier ce mercredi ?",
+      "expected_behavior": "abstain",
+      "expected_answer": "Je ne sais pas : les disponibilités en temps réel et les cours proposés ne sont pas dans les données.",
+      "key_facts": [],
+      "sources": []
+    },
+    {
+      "id": "N05", "type": "no_answer",
+      "question": "Combien coûte une licence à la Fédération française de tennis cette année ?",
+      "expected_behavior": "abstain",
+      "expected_answer": "Je ne sais pas : les documents indiquent seulement que le coût de la licence est fixé par les clubs et varie selon la discipline et le type de licence ; le montant pour le tennis n'y figure pas.",
+      "key_facts": [],
+      "sources": [{"doc": "sp_F1029", "evidence": "Le coût de la licence sportive est fixée par les clubs."}]
+    },
+    {
+      "id": "A01", "type": "ambiguous",
+      "question": "Je cherche une piscine.",
+      "expected_behavior": "clarify",
+      "expected_answer": "L'assistant demande où (commune ou arrondissement) et, si utile, le type de bassin recherché, avant de chercher.",
+      "key_facts": [],
+      "sources": []
+    },
+    {
+      "id": "A02", "type": "ambiguous",
+      "question": "Est-ce que j'ai droit au pass Sport ?",
+      "expected_behavior": "clarify",
+      "expected_answer": "L'assistant demande l'âge et la situation (quotient familial CAF ou MSA, AEEH, AAH, bourse étudiante), car l'éligibilité en dépend.",
+      "key_facts": [],
+      "sources": []
+    },
+    {
+      "id": "A03", "type": "ambiguous",
+      "question": "Faut-il un certificat médical ?",
+      "expected_behavior": "clarify",
+      "expected_answer": "L'assistant demande le sport, le cadre (club affilié ou non, pratique seule, scolaire) et l'âge, car la règle en dépend.",
+      "key_facts": [],
+      "sources": []
+    },
+    {
+      "id": "A04", "type": "ambiguous",
+      "question": "Donne-moi l'adresse du gymnase de Montreuil.",
+      "expected_behavior": "clarify",
+      "expected_answer": "Data ES recense 11 gymnases ouverts au public à Montreuil : l'assistant demande lequel (nom, quartier ou sport pratiqué).",
+      "key_facts": [],
+      "sources": []
+    },
+    {
+      "id": "A05", "type": "ambiguous",
+      "question": "C'est à combien de kilomètres du stade ?",
+      "expected_behavior": "clarify",
+      "expected_answer": "L'assistant demande de quel stade il s'agit et depuis quel point calculer la distance.",
+      "key_facts": [],
+      "sources": []
+    }
+  ]
+}

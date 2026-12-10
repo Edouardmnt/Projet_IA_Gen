@@ -20,6 +20,8 @@ Composants écrits sans framework : BM25, fusion RRF, distance de Haversine.
 pip install -r requirements.txt
 ollama pull qwen2.5:3b
 python scripts/download_data.py   # instantané des données, voir data/README.md
+python scripts/build_corpus.py     # documents en Markdown dans data/corpus/
+python tests/check_cases.py        # vérifie le jeu de test contre les données
 ```
 
 ## Arborescence
@@ -37,8 +39,8 @@ results.csv  une ligne par essai (niveau, cas, graine, date, métriques)
 
 | Étape | Dates | Contenu | État |
 |---|---|---|---|
-| 1 | 10/12 | Données : instantané Data ES et Service-Public, manifeste | fait (pass Sport à copier à la main) |
-| 2 | 10-11/12 | Jeu de test de 40 cas (20 documents, 10 multi-étapes, 5 sans réponse, 5 ambigus), **figé avant le niveau 1** | à faire |
+| 1 | 10/12 | Données : instantané Data ES, Service-Public et pass Sport ; corpus Markdown | fait |
+| 2 | 10-11/12 | Jeu de test de 40 cas (20 documents, 10 multi-étapes, 5 sans réponse, 5 ambigus), **figé avant le niveau 1** | brouillon à relire (`tests/cases.json`) |
 | 3 | 11/12 | Niveau 0 + boucle d'évaluation + `results.csv` | à faire |
 | 4 | 12-13/12 | Niveau 1 : découpage, BM25, embeddings, RRF, citations, abstention | à faire |
 | 5 | 14-15/12 | Niveau 2 : agent et 5 outils, confirmation avant réservation | à faire |
