@@ -1,8 +1,10 @@
-"""Construit l'index d'embeddings, puis compare le Recall@5 de BM25, des embeddings et de l'hybride.
+"""Construit l'index d'embeddings, puis compare le Recall@5 de BM25, des embeddings, de l'hybride
+et de l'hybride suivi du reranking (niveau 3).
 
 À lancer une fois avant le niveau 1 : le premier calcul prend plusieurs minutes sur CPU.
 
-Usage : python scripts/build_index.py
+Usage : python scripts/build_index.py            # sans le reranking
+        python scripts/build_index.py --rerank   # avec (télécharge le cross-encoder, environ 1 min de plus)
 """
 from __future__ import annotations
 
@@ -12,7 +14,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from src.retrieval import Retriever  # noqa: E402
+from src.retrieval import Retriever, get_reranker, RERANK_DEPTH  # noqa: E402
 from src.scoring import recall_at_k  # noqa: E402
 
 
@@ -26,6 +28,8 @@ def main() -> None:
         "Embeddings": lambda q: [r.passages[i] for i, _ in r.embeddings.search(q, 5)],
         "Hybride (RRF)": lambda q: r.search(q, 5),
     }
+    if "--rerank" in sys.argv:
+        methods["+ reranking"] = lambda q: get_reranker().rerank(q, r.search(q, RERANK_DEPTH), 5)
     for name, method in methods.items():
         rec = {c["id"]: recall_at_k(c["sources"], method(c["question"])) for c in cases}
         low = " ".join(f"{k}={v:.2f}" for k, v in rec.items() if v < 1)

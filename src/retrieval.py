@@ -237,3 +237,39 @@ def get_retriever() -> Retriever:
 def search(query: str, k: int = 5) -> list[dict]:
     """Les k meilleurs passages pour la question (réutilisé par les niveaux 2 et 3)."""
     return get_retriever().search(query, k)
+
+
+# ------------------------------------------------------------ reranking (niveau 3)
+
+RERANK_MODEL = "cross-encoder/mmarco-mMiniLMv2-L12-H384-v1"  # multilingue, entraîné sur mMARCO (dont le français)
+RERANK_DEPTH = 20  # candidats de la recherche hybride relus par le cross-encoder
+
+
+class Reranker:
+    """Cross-encoder : lit la question et le passage ensemble, puis note leur pertinence.
+
+    Plus précis que les embeddings, qui codent question et passage séparément, mais trop lent pour
+    23 685 passages : on ne relit que les RERANK_DEPTH premiers de la recherche hybride.
+    """
+
+    def __init__(self, model_name: str = RERANK_MODEL):
+        from sentence_transformers import CrossEncoder
+        try:
+            self.model = CrossEncoder(model_name, device="cpu", max_length=512, local_files_only=True)
+        except OSError:
+            self.model = CrossEncoder(model_name, device="cpu", max_length=512)
+
+    def rerank(self, query: str, passages: list[dict], k: int) -> list[dict]:
+        scores = self.model.predict([(query, p["text"]) for p in passages], batch_size=8)
+        order = sorted(range(len(passages)), key=lambda i: (-float(scores[i]), i))  # stable si égalité
+        return [passages[i] for i in order[:k]]
+
+
+@lru_cache(maxsize=1)
+def get_reranker() -> Reranker:
+    return Reranker()
+
+
+def search_reranked(query: str, k: int = 5) -> list[dict]:
+    """Recherche hybride sur RERANK_DEPTH passages, puis les k meilleurs selon le cross-encoder."""
+    return get_reranker().rerank(query, search(query, RERANK_DEPTH), k)
