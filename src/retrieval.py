@@ -183,7 +183,11 @@ class Embeddings:
     def __init__(self, texts: list[str], model_name: str = EMBED_MODEL):
         # Import ici : torch met plusieurs secondes à charger, inutile pour BM25 seul.
         from sentence_transformers import SentenceTransformer
-        self.model = SentenceTransformer(model_name, device="cpu")
+        try:
+            # Modèle déjà téléchargé : on n'interroge pas le réseau, qui peut être lent ou coupé.
+            self.model = SentenceTransformer(model_name, device="cpu", local_files_only=True)
+        except OSError:
+            self.model = SentenceTransformer(model_name, device="cpu")
         digest = hashlib.sha256("\0".join([model_name, *texts]).encode("utf-8")).hexdigest()[:12]
         path = INDEX_DIR / f"embeddings_{digest}.npy"
         if path.exists():

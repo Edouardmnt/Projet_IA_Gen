@@ -17,6 +17,9 @@ from src.retrieval import CARDS_PATH, tokenize
 
 # -------------------------------------------------------------------- données
 
+DEPARTMENTS = {"75": "Paris", "77": "Seine-et-Marne", "78": "Yvelines", "91": "Essonne", "92": "Hauts-de-Seine",
+               "93": "Seine-Saint-Denis", "94": "Val-de-Marne", "95": "Val-d'Oise"}
+
 
 @lru_cache(maxsize=1)
 def equipment() -> list[dict]:
@@ -31,7 +34,9 @@ def equipment() -> list[dict]:
                 "_commune": set(tokenize(m["commune"])),
                 "_sport": set(tokenize(" ".join([m["type"], m["famille"], m["nom"], *m["activites"]]))),
                 "_place": set(tokenize(m["installation"])),
-                "_name": set(tokenize(f"{m['nom']} {m['installation']} {m['commune']} {m['type']}")),
+                # L'adresse compte aussi : le LLM l'ajoute souvent au nom du lieu.
+                "_name": set(tokenize(f"{m['nom']} {m['installation']} {m['commune']} {m['type']} "
+                                      f"{m['adresse']} {m['cp']} {DEPARTMENTS.get(m['dep_code'], '')}")),
             })
     return items
 
