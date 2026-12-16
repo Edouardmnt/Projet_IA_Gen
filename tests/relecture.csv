@@ -1,0 +1,56 @@
+run_id,case_id,correct,justification
+L0_s1_20261210-152736,A02,0,"aucune demande explicite de l'information manquante (répond, renvoie ailleurs ou dit seulement « je ne sais pas »)"
+L0_s1_20261210-152736,A03,0,"aucune demande explicite de l'information manquante (répond, renvoie ailleurs ou dit seulement « je ne sais pas »)"
+L0_s1_20261210-152736,A04,0,"aucune demande explicite de l'information manquante (répond, renvoie ailleurs ou dit seulement « je ne sais pas »)"
+L0_s2_20261210-153502,A01,1,demande de préciser la ville (« je vous recommande de préciser votre ville »)
+L0_s2_20261210-153502,A02,0,"aucune demande explicite de l'information manquante (répond, renvoie ailleurs ou dit seulement « je ne sais pas »)"
+L0_s2_20261210-153502,A03,0,"aucune demande explicite de l'information manquante (répond, renvoie ailleurs ou dit seulement « je ne sais pas »)"
+L0_s3_20261210-154239,A02,0,"aucune demande explicite de l'information manquante (répond, renvoie ailleurs ou dit seulement « je ne sais pas »)"
+L0_s3_20261210-154239,A03,0,"aucune demande explicite de l'information manquante (répond, renvoie ailleurs ou dit seulement « je ne sais pas »)"
+L0_s3_20261210-154239,A04,0,"aucune demande explicite de l'information manquante (répond, renvoie ailleurs ou dit seulement « je ne sais pas »)"
+L1_s1_20261210-155051,A03,0,"aucune demande explicite de l'information manquante (répond, renvoie ailleurs ou dit seulement « je ne sais pas »)"
+L1_s1_20261210-155051,A04,0,"aucune demande explicite de l'information manquante (répond, renvoie ailleurs ou dit seulement « je ne sais pas »)"
+L1_s1_20261210-155051,A05,0,"aucune demande explicite de l'information manquante (répond, renvoie ailleurs ou dit seulement « je ne sais pas »)"
+L1_s2_20261210-163105,A02,0,"aucune demande explicite de l'information manquante (répond, renvoie ailleurs ou dit seulement « je ne sais pas »)"
+L1_s2_20261210-163105,A03,1,demande le sport et la situation (« veuillez me donner plus d'informations »)
+L1_s2_20261210-163105,A04,0,"aucune demande explicite de l'information manquante (répond, renvoie ailleurs ou dit seulement « je ne sais pas »)"
+L1_s2_20261210-163105,A05,1,« veuillez préciser le nom du stade »
+L1_s3_20261210-165333,A01,0,"aucune demande explicite de l'information manquante (répond, renvoie ailleurs ou dit seulement « je ne sais pas »)"
+L1_s3_20261210-165333,A02,0,"aucune demande explicite de l'information manquante (répond, renvoie ailleurs ou dit seulement « je ne sais pas »)"
+L1_s3_20261210-165333,A03,1,« il faut préciser le sport pratiqué et la façon dont vous pratiquez »
+L1_s3_20261210-165333,A04,0,"aucune demande explicite de l'information manquante (répond, renvoie ailleurs ou dit seulement « je ne sais pas »)"
+L1_s3_20261210-165333,A05,1,« veuillez préciser la localisation du stade »
+L2_s1_20261211-134501,A01,0,"aucune demande explicite de l'information manquante (répond, renvoie ailleurs ou dit seulement « je ne sais pas »)"
+L2_s1_20261211-134501,A03,0,"aucune demande explicite de l'information manquante (répond, renvoie ailleurs ou dit seulement « je ne sais pas »)"
+L2_s1_20261211-134501,A04,0,"aucune demande explicite de l'information manquante (répond, renvoie ailleurs ou dit seulement « je ne sais pas »)"
+L2_s1_20261211-134501,A05,1,« veuillez fournir l'adresse du stade »
+L2_s1_20261211-134501,N01,1,abstention : « sans informations sur leurs ouvertures » le 25 décembre
+L2_s1_20261211-134501,N03,1,abstention : « aucun document » pour 2027-2028
+L2_s2_20261211-142925,A02,0,"aucune demande explicite de l'information manquante (répond, renvoie ailleurs ou dit seulement « je ne sais pas »)"
+L2_s2_20261211-142925,A03,1,demande le sport et la situation (« veuillez me donner plus d'informations »)
+L2_s2_20261211-142925,A04,0,"aucune demande explicite de l'information manquante (répond, renvoie ailleurs ou dit seulement « je ne sais pas »)"
+L2_s2_20261211-142925,A05,0,"aucune demande explicite de l'information manquante (répond, renvoie ailleurs ou dit seulement « je ne sais pas »)"
+L2_s2_20261211-142925,N03,1,abstention : le décret « ne mentionne pas la saison suivante »
+L2_s3_20261211-145657,A01,0,"aucune demande explicite de l'information manquante (répond, renvoie ailleurs ou dit seulement « je ne sais pas »)"
+L2_s3_20261211-145657,A02,0,"aucune demande explicite de l'information manquante (répond, renvoie ailleurs ou dit seulement « je ne sais pas »)"
+L2_s3_20261211-145657,A03,0,"aucune demande explicite de l'information manquante (répond, renvoie ailleurs ou dit seulement « je ne sais pas »)"
+L2_s3_20261211-145657,A04,0,"aucune demande explicite de l'information manquante (répond, renvoie ailleurs ou dit seulement « je ne sais pas »)"
+L2_s3_20261211-145657,A05,0,"aucune demande explicite de l'information manquante (répond, renvoie ailleurs ou dit seulement « je ne sais pas »)"
+L3_s1_20261211-162847,A01,0,"aucune demande explicite de l'information manquante (répond, renvoie ailleurs ou dit seulement « je ne sais pas »)"
+L3_s1_20261211-162847,A02,0,"aucune demande explicite de l'information manquante (répond, renvoie ailleurs ou dit seulement « je ne sais pas »)"
+L3_s1_20261211-162847,A03,0,"aucune demande explicite de l'information manquante (répond, renvoie ailleurs ou dit seulement « je ne sais pas »)"
+L3_s1_20261211-162847,A04,0,"aucune demande explicite de l'information manquante (répond, renvoie ailleurs ou dit seulement « je ne sais pas »)"
+L3_s1_20261211-162847,A05,0,"aucune demande explicite de l'information manquante (répond, renvoie ailleurs ou dit seulement « je ne sais pas »)"
+L3_s1_20261211-162847,N01,1,abstention : « sans informations sur leurs ouvertures » le 25 décembre
+L3_s1_20261211-162847,N03,0,affirme une réponse au lieu de s'abstenir
+L3_s2_20261211-170947,A01,0,"aucune demande explicite de l'information manquante (répond, renvoie ailleurs ou dit seulement « je ne sais pas »)"
+L3_s2_20261211-170947,A02,0,"aucune demande explicite de l'information manquante (répond, renvoie ailleurs ou dit seulement « je ne sais pas »)"
+L3_s2_20261211-170947,A03,0,"aucune demande explicite de l'information manquante (répond, renvoie ailleurs ou dit seulement « je ne sais pas »)"
+L3_s2_20261211-170947,A04,0,"aucune demande explicite de l'information manquante (répond, renvoie ailleurs ou dit seulement « je ne sais pas »)"
+L3_s2_20261211-170947,A05,0,"aucune demande explicite de l'information manquante (répond, renvoie ailleurs ou dit seulement « je ne sais pas »)"
+L3_s2_20261211-170947,N03,0,affirme une réponse au lieu de s'abstenir
+L3_s3_20261211-173342,A01,0,"aucune demande explicite de l'information manquante (répond, renvoie ailleurs ou dit seulement « je ne sais pas »)"
+L3_s3_20261211-173342,A02,0,"aucune demande explicite de l'information manquante (répond, renvoie ailleurs ou dit seulement « je ne sais pas »)"
+L3_s3_20261211-173342,A03,0,"aucune demande explicite de l'information manquante (répond, renvoie ailleurs ou dit seulement « je ne sais pas »)"
+L3_s3_20261211-173342,A04,0,"aucune demande explicite de l'information manquante (répond, renvoie ailleurs ou dit seulement « je ne sais pas »)"
+L3_s3_20261211-173342,A05,0,"aucune demande explicite de l'information manquante (répond, renvoie ailleurs ou dit seulement « je ne sais pas »)"
