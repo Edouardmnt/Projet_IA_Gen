@@ -191,6 +191,24 @@ def cmd_report(args) -> None:
             cells.append(f"{sum(v)}/{len(v)}" if v else "–")
         print(f"| {c['id']} | {c['type']} | " + " | ".join(cells) + " |")
 
+    # Comparaison cas par cas exigée par le sujet : un cas est amélioré si le niveau suivant le réussit
+    # avec plus de graines, dégradé avec moins. Officiel, puis après relecture manuelle.
+    print("\n## Cas améliorés et dégradés d'un niveau à l'autre (sur les 40 cas)\n")
+    print("| Passage | Améliorés | Dégradés | Inchangés | Améliorés après relecture | Dégradés après relecture |")
+    print("|---|---|---|---|---|---|")
+    wins = {l: defaultdict(lambda: [0, 0]) for l in levels}  # cas -> [officiel, relu]
+    for l in levels:
+        for r in by_level[l]:
+            wins[l][r["case_id"]][0] += int(r["correct"])
+            wins[l][r["case_id"]][1] += review.get((r["run_id"], r["case_id"]), int(r["correct"]))
+    pairs = list(zip(levels, levels[1:])) + ([(levels[0], levels[-1])] if len(levels) > 2 else [])
+    for a, b in pairs:
+        ids = [c["id"] for c in load_cases()]
+        diff = [[wins[b][i][k] - wins[a][i][k] for i in ids] for k in (0, 1)]
+        up = [sum(d > 0 for d in x) for x in diff]
+        down = [sum(d < 0 for d in x) for x in diff]
+        print(f"| N{a} → N{b} | {up[0]} | {down[0]} | {len(ids) - up[0] - down[0]} | {up[1]} | {down[1]} |")
+
 
 # -------------------------------------------------------------------------- main
 

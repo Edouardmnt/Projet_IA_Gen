@@ -1,0 +1,10 @@
+# Couleurs de l'ECE (bleu canard) pour l'interface de démonstration
+[theme]
+base = "light"
+primaryColor = "#005157"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#EEF4F4"
+textColor = "#1F2A2B"
+
+[browser]
+gatherUsageStats = false

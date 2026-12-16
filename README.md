@@ -31,7 +31,7 @@ python tests/check_cases.py        # vérifie le jeu de test contre les données
 ```bash
 python eval.py run --level 0 --seeds 1 2 3   # 40 cas x 3 graines ; sorties brutes dans runs/
 python eval.py score                          # renote toutes les sorties brutes -> results.csv
-python eval.py report                         # tableaux du rapport (par niveau, puis cas par cas)
+python eval.py report                         # tableaux du rapport : par niveau, cas par cas, cas améliorés et dégradés
 ```
 
 Le serveur Ollama doit tourner. Le client se connecte à `http://127.0.0.1:11434`
@@ -53,6 +53,18 @@ Protocole, identique pour tous les niveaux :
 - latence : temps de réponse complet, modèle déjà chargé en mémoire, sur la 1re graine seulement
   (aux suivantes, le cache d'Ollama raccourcit la lecture des passages).
 
+## Démonstration
+
+```bash
+streamlit run app.py                  # interface : discuter avec un niveau, comparer les 4, lire les résultats
+python scripts/demo.py --levels 0 1 2 3   # la même chose en ligne de commande
+```
+
+L'interface n'écrit rien dans `runs/` : tous les chiffres du rapport viennent de `eval.py`.
+La relecture manuelle des cas sans réponse et ambigus est dans `tests/relecture.csv`
+(règles en tête de `eval.py`, fichier généré par `scripts/make_relecture.py`).
+Le rapport est dans `rapport/`.
+
 ## Arborescence
 
 ```
@@ -73,7 +85,7 @@ results.csv  une ligne par essai (niveau, cas, graine, date, métriques)
 | 2 | 10-11/12 | Jeu de test de 40 cas (20 documents, 10 multi-étapes, 5 sans réponse, 5 ambigus), **figé avant le niveau 1** | fait, figé le 10/12 (`tests/cases.json`) |
 | 3 | 11/12 | Niveau 0 + boucle d'évaluation + `results.csv` | fait le 10/12 (exact 3 % sur les cas documents et multi-étapes) |
 | 4 | 12-13/12 | Niveau 1 : découpage, BM25, embeddings, RRF, citations, abstention | fait le 10/12 |
-| 5 | 14-15/12 | Niveau 2 : agent et 5 outils, confirmation avant réservation | à faire |
-| 6 | 16/12 | Niveau 3 : reranking cross-encoder | à faire |
-| 7 | 17-18/12 | Évaluation complète, pass^3, comparaison cas par cas, 5 erreurs commentées par niveau | à faire |
-| 8 | 19-20/12 | Rapport de 4 pages et vidéo de 3 à 5 min (enregistrer chaque niveau dès qu'il marche) | à faire |
+| 5 | 14-15/12 | Niveau 2 : agent et 5 outils, confirmation avant réservation | fait le 10/12 |
+| 6 | 16/12 | Niveau 3 : reranking cross-encoder | fait le 11/12 |
+| 7 | 17-18/12 | Évaluation complète, pass^3, comparaison cas par cas, 5 erreurs commentées par niveau | fait le 16/12 |
+| 8 | 19-20/12 | Rapport de 4 pages et vidéo de 3 à 5 min (enregistrer chaque niveau dès qu'il marche) | rapport rédigé le 16/12 ; vidéo à faire |
