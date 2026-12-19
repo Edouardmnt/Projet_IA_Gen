@@ -50,6 +50,7 @@ class Agent:
     def __init__(self):
         self.history: list = [{"role": "system", "content": SYSTEM_PROMPT + TOOL_PROMPT}]
         self.pending: dict | None = None
+        self.search = search  # remplacée par la recherche avec reranking au niveau 3
 
     def _call_tool(self, name: str, args: dict, retrieved: list[dict]) -> tuple[str, dict]:
         """Exécute un outil. Une erreur est renvoyée au LLM, qui peut alors se corriger."""
@@ -61,7 +62,7 @@ class Agent:
 
         try:
             if name == "recherche_documents":
-                passages = search(str(args.get("requete", "")), K)
+                passages = self.search(str(args.get("requete", "")), K)
                 for p in passages:
                     remember(p)
                 # Numéros continus d'une recherche à l'autre : [1] désigne toujours le même passage.

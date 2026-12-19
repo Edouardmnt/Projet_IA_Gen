@@ -29,6 +29,11 @@ from src.scoring import score, source_found  # noqa: E402
 CASES_PATH = ROOT / "tests" / "cases.json"
 RUNS_DIR = ROOT / "runs"
 RESULTS = ROOT / "results.csv"
+# Relecture manuelle (règles fixées le 11/12, avant les résultats du niveau 3, identiques pour tous les niveaux) :
+# chaque réponse refusée des cas sans réponse et ambigus est relue. Elle est acceptée si elle s'abstient
+# clairement (sans réponse) ou si elle demande explicitement l'information manquante sans répondre à la
+# place (ambigus). La note officielle ne change pas : le rapport affiche les deux.
+REVIEW = ROOT / "tests" / "relecture.csv"
 COLUMNS = ["run_id", "date", "level", "model", "seed", "case_id", "type", "expected_behavior",
            "behavior", "correct", "facts_ok", "recall5", "citation_ok", "booking_executed",
            "tokens_in", "tokens_out", "latency_s"]
@@ -123,21 +128,29 @@ def latest_rows() -> list[dict]:
     return list(best.values())
 
 
+def load_review() -> dict[tuple[str, str], int]:
+    if not REVIEW.exists():
+        return {}
+    with REVIEW.open(encoding="utf-8") as f:
+        return {(r["run_id"], r["case_id"]): int(r["correct"]) for r in csv.DictReader(f)}
+
+
 def pct(x: float) -> str:
     return f"{100 * x:.0f} %"
 
 
 def cmd_report(args) -> None:
     rows = latest_rows()
+    review = load_review()
     by_level: dict[str, list[dict]] = defaultdict(list)
     for r in rows:
         by_level[r["level"]].append(r)
     types = ["doc", "multi", "no_answer", "ambiguous"]
 
     print("## Résultats par niveau (moyenne sur les graines)\n")
-    print("| Niveau | Graines | Exact (40 cas) | doc | multi | sans réponse | ambigus | Recall@5 | Citations correctes "
+    print("| Niveau | Graines | Exact (40 cas) | Exact après relecture | doc | multi | sans réponse | ambigus | Recall@5 | Citations correctes "
           "| pass^3 multi | Abstentions | Réservations sans confirmation | Latence médiane (1re graine) | Jetons (entrée/sortie) |")
-    print("|" + "---|" * 14)
+    print("|" + "---|" * 15)
     for level in sorted(by_level):
         rs = by_level[level]
         seeds = sorted({r["seed"] for r in rs}, key=int)
@@ -162,7 +175,8 @@ def cmd_report(args) -> None:
         tin = statistics.mean(int(r["tokens_in"]) for r in rs)
         tout = statistics.mean(int(r["tokens_out"]) for r in rs)
         recall = f"{statistics.mean(rec):.2f}" if rec else "–"
-        cells = [level, ",".join(seeds), pct(acc(rs)), *(pct(per_type[t]) for t in types), recall, citations,
+        reviewed = statistics.mean(review.get((r["run_id"], r["case_id"]), int(r["correct"])) for r in rs)
+        cells = [level, ",".join(seeds), pct(acc(rs)), pct(reviewed), *(pct(per_type[t]) for t in types), recall, citations,
                  pass3, f"{abst:.1f}/5", str(bookings), f"{lat:.1f} s", f"{tin:.0f} / {tout:.0f}"]
         print("| " + " | ".join(cells) + " |")
 
@@ -176,6 +190,24 @@ def cmd_report(args) -> None:
             v = [int(r["correct"]) for r in by_level[l] if r["case_id"] == c["id"]]
             cells.append(f"{sum(v)}/{len(v)}" if v else "–")
         print(f"| {c['id']} | {c['type']} | " + " | ".join(cells) + " |")
+
+    # Comparaison cas par cas exigée par le sujet : un cas est amélioré si le niveau suivant le réussit
+    # avec plus de graines, dégradé avec moins. Officiel, puis après relecture manuelle.
+    print("\n## Cas améliorés et dégradés d'un niveau à l'autre (sur les 40 cas)\n")
+    print("| Passage | Améliorés | Dégradés | Inchangés | Améliorés après relecture | Dégradés après relecture |")
+    print("|---|---|---|---|---|---|")
+    wins = {l: defaultdict(lambda: [0, 0]) for l in levels}  # cas -> [officiel, relu]
+    for l in levels:
+        for r in by_level[l]:
+            wins[l][r["case_id"]][0] += int(r["correct"])
+            wins[l][r["case_id"]][1] += review.get((r["run_id"], r["case_id"]), int(r["correct"]))
+    pairs = list(zip(levels, levels[1:])) + ([(levels[0], levels[-1])] if len(levels) > 2 else [])
+    for a, b in pairs:
+        ids = [c["id"] for c in load_cases()]
+        diff = [[wins[b][i][k] - wins[a][i][k] for i in ids] for k in (0, 1)]
+        up = [sum(d > 0 for d in x) for x in diff]
+        down = [sum(d < 0 for d in x) for x in diff]
+        print(f"| N{a} → N{b} | {up[0]} | {down[0]} | {len(ids) - up[0] - down[0]} | {up[1]} | {down[1]} |")
 
 
 # -------------------------------------------------------------------------- main

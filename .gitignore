@@ -17,3 +17,6 @@ data/index/
 .env
 .DS_Store
 .vscode/
+
+# Copies de travail
+Claude outputs/

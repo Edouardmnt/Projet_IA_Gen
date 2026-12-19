@@ -105,6 +105,11 @@ def main() -> int:
     check(out["answer"] == "sourcé [1]" and out["retrieved"][0]["doc"] == "x" and out["tokens_in"] == 2, "garde-fou")
     check("de mémoire" not in str(agent.history), "garde-fou : brouillon gardé dans l'historique")
 
+    # Niveau 3 : même agent, seule la fonction de recherche change.
+    import src.level3 as level3
+    check(level3.Agent().search is level3.search_reranked and level2.Agent().search is level2.search,
+          "niveau 3 : recherche avec reranking")
+
     for e in errors:
         print("ERREUR", e)
     print(f"{len(errors)} erreur(s)")
