@@ -53,12 +53,36 @@ Protocole, identique pour tous les niveaux :
 - latence : temps de réponse complet, modèle déjà chargé en mémoire, sur la 1re graine seulement
   (aux suivantes, le cache d'Ollama raccourcit la lecture des passages).
 
+## Résultats
+
+Moyenne sur 3 graines, 40 cas (`python eval.py report`) :
+
+| Niveau | Exact | Exact après relecture | Recall@5 | Latence (graine 1) |
+|---|---|---|---|---|
+| 0 · LLM seul | 18 % | 19 % | – | 10,1 s |
+| 1 · RAG hybride | 42 % | 45 % | 0,81 | 64,8 s |
+| 2 · Agent | 49 % | 53 % | 0,73 | 55,4 s |
+| 3 · Reranking | 51 % | 52 % | 0,75 | 62,4 s |
+
+Aucune réservation n'est exécutée sans confirmation, à aucun niveau. Le RAG apporte le plus gros gain ;
+l'agent fait passer les cas multi-étapes de 0 à 33 % ; l'écart entre les niveaux 2 et 3 est dans le bruit.
+L'analyse des erreurs est dans le rapport.
+
 ## Démonstration
 
 ```bash
-streamlit run app.py                  # interface : discuter avec un niveau, comparer les 4, lire les résultats
+python scripts/lancer_interface.py    # lance l'interface Streamlit (http://localhost:8501)
+streamlit run app.py                  # équivalent, si Streamlit est déjà installé
 python scripts/demo.py --levels 0 1 2 3   # la même chose en ligne de commande
 ```
+
+L'interface a quatre onglets :
+- Démonstration : rejoue des réponses précalculées par `scripts/precompute_demo.py` (fichier `demo/cache.json`,
+  graine 1) pour les quatre niveaux, avec la latence réellement mesurée ; utile pour la vidéo, car une
+  réponse prend environ une minute sur CPU ;
+- Discuter : conversation avec le niveau choisi ;
+- Comparer en direct : la même question posée aux quatre niveaux ;
+- Résultats : les tableaux de `eval.py report`.
 
 L'interface n'écrit rien dans `runs/` : tous les chiffres du rapport viennent de `eval.py`.
 La relecture manuelle des cas sans réponse et ambigus est dans `tests/relecture.csv`
@@ -72,7 +96,10 @@ data/        instantané des données (raw/ hors Git) et manifest.json
 scripts/     téléchargement et préparation des données
 src/         code des niveaux 0 à 3, appel au LLM, notation
 runs/        sorties brutes du modèle, un fichier par essai (niveau, graine, date)
-tests/       jeu de test figé (40 cas)
+tests/       jeu de test figé (40 cas), tests sans LLM, relecture manuelle
+demo/        réponses précalculées pour l'onglet Démonstration
+rapport/     rapport (Word)
+app.py       interface Streamlit
 eval.py      recalcule tous les chiffres du rapport à partir de results.csv
 results.csv  une ligne par essai (niveau, cas, graine, date, métriques)
 ```
@@ -87,5 +114,5 @@ results.csv  une ligne par essai (niveau, cas, graine, date, métriques)
 | 4 | 12-13/12 | Niveau 1 : découpage, BM25, embeddings, RRF, citations, abstention | fait le 10/12 |
 | 5 | 14-15/12 | Niveau 2 : agent et 5 outils, confirmation avant réservation | fait le 10/12 |
 | 6 | 16/12 | Niveau 3 : reranking cross-encoder | fait le 11/12 |
-| 7 | 17-18/12 | Évaluation complète, pass^3, comparaison cas par cas, 5 erreurs commentées par niveau | fait le 16/12 |
-| 8 | 19-20/12 | Rapport de 4 pages et vidéo de 3 à 5 min (enregistrer chaque niveau dès qu'il marche) | rapport rédigé le 16/12 ; vidéo à faire |
+| 7 | 17-18/12 | Évaluation complète, pass^3, comparaison cas par cas, 5 erreurs commentées par niveau | fait le 16/12 ; relecture manuelle ajoutée |
+| 8 | 19-20/12 | Rapport et vidéo de 3 à 5 min | rapport terminé le 19/12 ; interface de démonstration prête ; vidéo le 20/12 |

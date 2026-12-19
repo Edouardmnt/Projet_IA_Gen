@@ -139,6 +139,49 @@ def tab_compare() -> None:
                 show_trace(out)
 
 
+CACHE = ROOT / "demo" / "cache.json"
+
+
+def tab_demo() -> None:
+    """Rejoue les réponses précalculées par scripts/precompute_demo.py (latences réelles affichées)."""
+    import json
+    if not CACHE.exists():
+        st.info("Pas encore de réponses précalculées : lancer python scripts/precompute_demo.py.")
+        return
+    cache = json.loads(CACHE.read_text(encoding="utf-8"))
+    st.caption(f"Réponses précalculées le {cache.get('date', '?').replace('T', ' à ')}, graine {cache.get('seed', 1)}, "
+               "rejouées telles quelles ; la latence affichée est celle mesurée au calcul.")
+    questions = list(cache.get("questions", {}))
+    bookings = list(cache.get("bookings", {}))
+    choice = st.radio("Exemple", questions + [f"Réservation : {b}" for b in bookings], key="demo_q")
+    if choice.startswith("Réservation : "):
+        entry = cache["bookings"][choice.removeprefix("Réservation : ")]
+        st.markdown("Les niveaux 0 et 1 n'ont pas d'outil de réservation. Aux niveaux 2 et 3, l'agent prépare "
+                    "la réservation, et seul le code l'exécute après le « oui » de l'utilisateur.")
+        cols = st.columns(2)
+        for n, col in zip(("2", "3"), cols):
+            with col:
+                st.subheader(LEVELS[int(n)].split(" · ")[1])
+                for turn in entry.get(n, []):
+                    with st.chat_message("user"):
+                        st.markdown(turn["user"])
+                    with st.chat_message("assistant"):
+                        st.markdown(turn["answer"])
+                        show_trace(turn)
+        return
+    entry = cache["questions"][choice]
+    cols = st.columns(4)
+    for n, col in zip(LEVELS, cols):
+        with col:
+            st.subheader(LEVELS[n].split(" · ")[1])
+            out = entry.get(str(n))
+            if out is None:
+                st.caption("Pas encore calculé.")
+                continue
+            st.markdown(out["answer"])
+            show_trace(out)
+
+
 def tab_results() -> None:
     import eval as evaluation
     buf = io.StringIO()
@@ -172,7 +215,9 @@ def tab_results() -> None:
 
 st.title("Assistant sport Île-de-France")
 st.caption("IA générative · parcours Texte · Chloé Lestic et Édouard Menut · ECE Paris")
-chat, compare, results = st.tabs(["Discuter", "Comparer les niveaux", "Résultats"])
+demo, chat, compare, results = st.tabs(["Démonstration", "Discuter", "Comparer en direct", "Résultats"])
+with demo:
+    tab_demo()
 with chat:
     tab_chat()
 with compare:
